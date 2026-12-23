@@ -80,7 +80,8 @@ repository with **Contents**, **Issues**, **Pull requests**: read and write.
 - variable `CI_APP_CLIENT_ID`, secret `CI_APP_PRIVATE_KEY`
 
 Fallback without an App: fine-grained PAT (Contents, Issues, Pull requests: read and write, this
-repository only) in secret `MAGENX_CI_GITHUB_TOKEN` (same name as the old pipeline, used by `release.yml` only).
+repository only) in secret `CI_GITHUB_TOKEN` (used by `release.yml` only). `MAGENX_CI_GITHUB_TOKEN`, the name of
+the old pipeline, still works when `CI_GITHUB_TOKEN` is not set.
 
 ### Variables
 
@@ -109,7 +110,7 @@ repository only) in secret `MAGENX_CI_GITHUB_TOKEN` (same name as the old pipeli
 | Secret | Used by |
 |---|---|
 | `COMPOSER_AUTH` | `{"http-basic":{"repo.magento.com":{"username":"<public>","password":"<private>"}}}` |
-| `CI_APP_PRIVATE_KEY` or `MAGENX_CI_GITHUB_TOKEN` | see GitHub App |
+| `CI_APP_PRIVATE_KEY` or `CI_GITHUB_TOKEN` | see GitHub App |
 | `ECOMSCAN_KEY` | build security scan (skipped when empty) |
 | `COSIGN_PRIVATE_KEY`, `COSIGN_PASSWORD` | sign the release image: the same key pair as the docker configuration repository, whose public key is its committed `cosign/cosign.pub` (see [OCI registry](#oci-registry)) |
 | `COPILOT_TOKEN` | Copilot review request |
