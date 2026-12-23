@@ -6,7 +6,7 @@ description: >-
 
 inputs:
   repository:
-    description: "Image repository without tag, e.g. ghcr.io/acme/magento-release"
+    description: "Image repository without tag, with the registry host, e.g. ghcr.io/acme/magento-release or docker.io/acme/magento-release"
     required: true
   tag:
     description: "Release tag, also the org.opencontainers.image.version annotation"
@@ -21,7 +21,7 @@ inputs:
     description: "Registry login user"
     required: true
   registry-password:
-    description: "Registry login password or token (ghcr.io: GITHUB_TOKEN with packages: write)"
+    description: "Registry login password or token (ghcr.io: GITHUB_TOKEN with packages: write; Docker Hub: an access token with write access to the repository)"
     required: true
   cosign-private-key:
     description: "cosign private key (cosign generate-key-pair)"
