@@ -195,6 +195,10 @@ The job logs in to the host of `OCI_REPOSITORY` (the part before the first `/`):
   emails go out unstyled in production mode. The build therefore deploys **CSS only** of
   `STATIC_DEPLOY_EMAIL_THEME` (no JS, fonts, images, HTML). Set it to your email theme if you customized one,
   or to `none` when emails come from an external service (Klaviyo, SendGrid, the headless frontend).
+- The build has no database: `app/etc/config.php` must hold the `scopes` and `themes` of the shop, from
+  `bin/magento app:config:dump scopes themes` (on a fresh install for a new shop), or static content deploy
+  stops with "The default website isn't defined". The build checks it first. Dump again when stores or themes
+  change; the deploy imports them (`app:config:import`).
 - Keep `magento/theme-frontend-luma` and sample data out of the project (composer `replace`).
 - Do not `replace` the `*-graph-ql` modules the frontend uses.
 - PageSpeed checks belong to the frontend (PWA) repository; this pipeline tests the API.

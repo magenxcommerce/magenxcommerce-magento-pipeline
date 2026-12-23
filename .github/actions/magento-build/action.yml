@@ -48,6 +48,25 @@ outputs:
 runs:
   using: "composite"
   steps:
+    # The build has no database: static content deploy reads the websites, stores and themes from
+    # app/etc/config.php, else it stops with "The default website isn't defined" after di:compile.
+    - name: Check scopes and themes in app/etc/config.php
+      if: ${{ inputs.static_content_deploy != '' || inputs.static_content_email_theme != '' }}
+      shell: bash
+      run: |
+        php -r '
+          $c = is_file("app/etc/config.php") ? include "app/etc/config.php" : [];
+          $default = array_filter($c["scopes"]["websites"] ?? [], fn ($w) => (string) ($w["is_default"] ?? "") === "1");
+          $missing = array_merge($default ? [] : ["scopes (a default website)"], empty($c["themes"]) ? ["themes"] : []);
+          if ($missing) {
+            fwrite(STDOUT, "::error file=app/etc/config.php::app/etc/config.php has no " . implode(" and no ", $missing)
+              . ": static content deploy without a database needs them. Run bin/magento app:config:dump scopes themes"
+              . " on the shop (or a fresh install) and commit app/etc/config.php.\n");
+            exit(1);
+          }
+          echo "app/etc/config.php: ", count($c["scopes"]["websites"]), " websites, ", count($c["themes"]), " themes\n";
+        '
+
     - name: Run setup:di:compile
       id: setup-di-compile
       shell: bash
