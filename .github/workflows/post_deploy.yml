@@ -104,11 +104,11 @@ jobs:
           GRAPHQL: ${{ steps.graphql.outcome }}
           REST: ${{ steps.rest.outcome }}
         run: |
-          declare -A step_icons=( ["success"]="✔️" ["failure"]="❌" ["skipped"]="➖" ["cancelled"]="✖️" [""]="➖" )
+          declare -A step_icons=( ["success"]="✔️" ["failure"]="❌" ["skipped"]="➖" ["cancelled"]="✖️" )
           {
             echo "## ${DEPLOY_ENV} ${TAG_NAME} API smoke test: ${JOB_STATUS}"
-            echo "${step_icons[${GRAPHQL}]} GraphQL query: ${GRAPHQL:-skipped}"
-            echo "${step_icons[${REST}]} REST request: ${REST:-skipped}"
+            echo "${step_icons[${GRAPHQL:-skipped}]} GraphQL query: ${GRAPHQL:-skipped}"
+            echo "${step_icons[${REST:-skipped}]} REST request: ${REST:-skipped}"
             echo
             echo "- **RUN**: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
           } > "${RUNNER_TEMP}/smoke.md"
