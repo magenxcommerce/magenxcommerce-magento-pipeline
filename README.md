@@ -111,9 +111,9 @@ repository only) in secret `MAGENX_CI_GITHUB_TOKEN` (same name as the old pipeli
 |---|---|
 | `COMPOSER_AUTH` | `{"http-basic":{"repo.magento.com":{"username":"<public>","password":"<private>"}}}` |
 | `CI_APP_PRIVATE_KEY` or `MAGENX_CI_GITHUB_TOKEN` | see GitHub App |
-| `REGISTRY_PASSWORD` | deploy: token that may push to `OCI_REPOSITORY` on a registry other than ghcr.io (with variable `REGISTRY_USERNAME`) |
 | `ECOMSCAN_KEY` | build security scan (skipped when empty) |
 | `COSIGN_PRIVATE_KEY`, `COSIGN_PASSWORD` | sign the release image: the same key pair as the docker configuration repository, whose public key is its committed `cosign/cosign.pub` (see [OCI registry](#oci-registry)) |
+| `REGISTRY_PASSWORD` | deploy: token that may push to `OCI_REPOSITORY` on a registry other than ghcr.io (with variable `REGISTRY_USERNAME`) |
 | `COPILOT_TOKEN` | Copilot review request |
 
 Store `COSIGN_*` as **environment secrets** or organization secrets on `staging` / `production` where possible.
