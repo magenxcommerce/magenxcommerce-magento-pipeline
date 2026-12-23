@@ -93,7 +93,8 @@ repository only) in secret `MAGENX_CI_GITHUB_TOKEN` (same name as the old pipeli
 | `STATIC_DEPLOY_EMAIL_THEME` | `Magento/blank` | build: frontend theme whose CSS transactional emails use; `none` skips it |
 | `STATIC_DEPLOY_LOCALES` | `en_US` | build |
 | `ECOMSCAN_SHA256` | empty | optional eComscan binary checksum |
-| `OCI_REPOSITORY` | required | deploy: the image repository of the releases, e.g. `ghcr.io/acme/magento-release` (see [OCI registry](#oci-registry)) |
+| `OCI_REPOSITORY` | required | deploy: the image repository of the releases with the registry host, e.g. `ghcr.io/acme/magento-release` or `docker.io/acme/magento-release` (see [OCI registry](#oci-registry)) |
+| `REGISTRY_USERNAME` | empty | deploy: registry login user for a registry other than ghcr.io (with secret `REGISTRY_PASSWORD`); empty is the workflow token |
 | `DEPLOY_ISSUE_ASSIGNEE` | empty | production deployment issue assignee |
 | `DEPUTY_WAIT_TIMEOUT` | `960` | seconds to wait for every server of `DEPUTY_URLS`; keep above deputy `deployment_timeout_seconds` |
 | `DEPUTY_URLS` | empty | base URLs of the servers' deputy (`http://10.1.0.4:8082`, space or comma separated), see [Deploy](#deploy) |
@@ -110,6 +111,7 @@ repository only) in secret `MAGENX_CI_GITHUB_TOKEN` (same name as the old pipeli
 |---|---|
 | `COMPOSER_AUTH` | `{"http-basic":{"repo.magento.com":{"username":"<public>","password":"<private>"}}}` |
 | `CI_APP_PRIVATE_KEY` or `MAGENX_CI_GITHUB_TOKEN` | see GitHub App |
+| `REGISTRY_PASSWORD` | deploy: token that may push to `OCI_REPOSITORY` on a registry other than ghcr.io (with variable `REGISTRY_USERNAME`) |
 | `ECOMSCAN_KEY` | build security scan (skipped when empty) |
 | `COSIGN_PRIVATE_KEY`, `COSIGN_PASSWORD` | sign the release image: the same key pair as the docker configuration repository, whose public key is its committed `cosign/cosign.pub` (see [OCI registry](#oci-registry)) |
 | `COPILOT_TOKEN` | Copilot review request |
@@ -155,7 +157,7 @@ Server side ([magenx-deputy-go](https://github.com/magenxcommerce/magenx-deputy-
 
 ```yaml
 oci:
-  username: <github user>                # read:packages PAT in REGISTRY_PASSWORD (/etc/magenx-deputy-go/env)
+  username: <registry user>              # read-only token in REGISTRY_PASSWORD (/etc/magenx-deputy-go/env)
 deploy:
   source: oci
   oci_repository: ghcr.io/acme/magento-release
@@ -165,9 +167,15 @@ watch:
   code_tag: production                   # staging on staging servers
 ```
 
-The job logs in with `GITHUB_TOKEN` (`packages: write`). A package created by this workflow is linked to
-the repository; for an existing package, give this repository write access in the package settings
-(Manage Actions access).
+The job logs in to the host of `OCI_REPOSITORY` (the part before the first `/`):
+
+- ghcr.io: with `GITHUB_TOKEN` (`packages: write`). A package created by this workflow is linked to the
+  repository; for an existing package, give this repository write access in the package settings (Manage
+  Actions access). Servers read it with a classic PAT with `read:packages`, which reads every package of the user
+- any other registry, e.g. Docker Hub (`OCI_REPOSITORY=docker.io/<namespace>/<repository>`): variable
+  `REGISTRY_USERNAME` and secret `REGISTRY_PASSWORD`, a token that may push to the repository. The deploy stops
+  before the push when they are missing. On Docker Hub an organization access token can be limited to the
+  repositories it may push or pull, so servers get a read-only token for this repository only
 
 ### Repository settings (SOC 2)
 

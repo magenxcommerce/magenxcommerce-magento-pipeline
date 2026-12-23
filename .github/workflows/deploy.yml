@@ -59,9 +59,20 @@ jobs:
       - name: Validate inputs
         env:
           OCI_REPOSITORY: ${{ vars.OCI_REPOSITORY }}
+          REGISTRY_USERNAME: ${{ vars.REGISTRY_USERNAME }}
+          HAS_REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD != '' }}
         run: |
           case "${DEPLOY_ENV}" in staging|production) ;; *) echo "::error::Unknown environment ${DEPLOY_ENV}"; exit 1 ;; esac
           [ -n "${OCI_REPOSITORY}" ] || { echo "::error::set variable OCI_REPOSITORY (e.g. ghcr.io/acme/magento-release), see README"; exit 1; }
+          # the login goes to the host before the first /: docker.io/acme/magento-release, not acme/magento-release
+          host="${OCI_REPOSITORY%%/*}"
+          [[ "${OCI_REPOSITORY}" == */* && ( "${host}" == *.* || "${host}" == *:* || "${host}" == localhost ) ]] \
+            || { echo "::error::OCI_REPOSITORY must start with the registry host, e.g. docker.io/acme/magento-release"; exit 1; }
+          # ghcr.io takes the workflow token; any other registry (Docker Hub: docker.io) needs its own login
+          if [ "${host}" != "ghcr.io" ] && { [ -z "${REGISTRY_USERNAME}" ] || [ "${HAS_REGISTRY_PASSWORD}" != "true" ]; }; then
+            echo "::error::${host}: set variable REGISTRY_USERNAME and secret REGISTRY_PASSWORD (a token that may push to ${OCI_REPOSITORY})"
+            exit 1
+          fi
           [[ "${TAG_NAME}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "::error::Invalid tag ${TAG_NAME}"; exit 1; }
 
       - name: Download and verify release artifact
@@ -89,8 +100,10 @@ jobs:
           tag: ${{ inputs.tag_name }}
           archive: dist/${{ steps.artifact-download.outputs.asset }}
           sha256: ${{ steps.artifact-download.outputs.sha256 }}
-          registry-username: ${{ github.actor }}
-          registry-password: ${{ github.token }}
+          # vars.REGISTRY_USERNAME and secrets.REGISTRY_PASSWORD (Docker Hub, any other registry), else the workflow
+          # token for ghcr.io
+          registry-username: ${{ vars.REGISTRY_USERNAME || github.actor }}
+          registry-password: ${{ secrets.REGISTRY_PASSWORD || github.token }}
           cosign-private-key: ${{ secrets.COSIGN_PRIVATE_KEY }}
           cosign-password: ${{ secrets.COSIGN_PASSWORD }}
 
