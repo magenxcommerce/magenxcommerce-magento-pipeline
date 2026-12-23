@@ -128,8 +128,9 @@ jobs:
           OCI_REPOSITORY: ${{ vars.OCI_REPOSITORY }}
           MANIFEST: ${{ steps.oci-push.outputs.manifest-digest }}
         run: |
-          declare -A step_icons=( ["success"]="✔️" ["failure"]="❌" ["skipped"]="➖" ["cancelled"]="✖️" [""]="➖" )
-          row() { echo "${step_icons[$2]} $1: ${2:-skipped}"; }
+          declare -A step_icons=( ["success"]="✔️" ["failure"]="❌" ["skipped"]="➖" ["cancelled"]="✖️" )
+          # an empty outcome (step not run) is skipped: bash refuses an empty array key
+          row() { echo "${step_icons[${2:-skipped}]} $1: ${2:-skipped}"; }
           {
             echo "## ⚠️ ${DEPLOY_ENV} release ${TAG_NAME} deployment status: ${JOB_STATUS}"
             row "Download and verify artifact (sha256, attestation)" "${DOWNLOAD}"

@@ -116,8 +116,9 @@ jobs:
           ATTESTATION_URL: ${{ steps.attest.outputs.attestation-url }}
         run: |
           declare -A job_icons=( ["success"]="🟢" ["failure"]="🔴" ["cancelled"]="⚫" )
-          declare -A step_icons=( ["success"]="✔️" ["failure"]="❌" ["skipped"]="➖" ["cancelled"]="✖️" [""]="➖" )
-          row() { echo "${step_icons[$2]} $1: ${2:-skipped}"; }
+          declare -A step_icons=( ["success"]="✔️" ["failure"]="❌" ["skipped"]="➖" ["cancelled"]="✖️" )
+          # an empty outcome (step not run) is skipped: bash refuses an empty array key
+          row() { echo "${step_icons[${2:-skipped}]} $1: ${2:-skipped}"; }
           {
             echo "${job_icons[${JOB_STATUS}]} BUILD STATUS ${TAG_NAME}: ${JOB_STATUS}"
             echo
