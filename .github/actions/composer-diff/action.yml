@@ -45,6 +45,12 @@ runs:
       env:
         BASE_PATH: ${{ inputs.base_path }}
       run: |
+        # the first PR of a new shop: the base branch has no Magento project yet, nothing to compare
+        if [ ! -f "${BASE_PATH}/composer.json" ]; then
+          echo "::notice::${BASE_PATH} has no composer.json: first composer.json of the shop, compared with itself"
+          cp composer.json "${BASE_PATH}/composer.json"
+          [ ! -f composer.lock ] || cp composer.lock "${BASE_PATH}/composer.lock"
+        fi
         jq -r '(.require // {}) | to_entries[] | "\(.key) \(.value)"' "${BASE_PATH}/composer.json" | sort > require_old.txt
         jq -r '(.require // {}) | to_entries[] | "\(.key) \(.value)"' composer.json | sort > require_new.txt
 
